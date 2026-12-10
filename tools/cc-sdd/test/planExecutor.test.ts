@@ -172,7 +172,7 @@ describe('plan executor', () => {
       };
 
       const res = await executeProcessedArtifacts(items, resolved, { cwd, templatesRoot, onConflict });
-      expect(conflictPath).toBe('out/file.txt');
+      expect(conflictPath).toBe(join('out', 'file.txt'));
       expect(res.written).toBeGreaterThan(0);
       expect(await fileContent(out)).toBe('NEW');
     });
@@ -301,7 +301,7 @@ describe('plan executor', () => {
     const cwd = await mkTmp();
     const external = await mkTmp();
     await writeFile(join(templatesRoot, 'doc.tpl.md'), 'symlink target', 'utf8');
-    await symlink(external, join(cwd, 'out'));
+    await symlink(external, join(cwd, 'out'), process.platform === 'win32' ? 'junction' : 'dir');
 
     const items: ProcessedArtifact[] = [
       { id: 'doc', source: { type: 'templateFile', from: 'doc.tpl.md', toDir: 'out', outFile: 'README.md' } },
