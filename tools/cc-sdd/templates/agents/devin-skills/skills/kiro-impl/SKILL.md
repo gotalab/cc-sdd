@@ -184,12 +184,16 @@ Before writing any code, read the relevant sections of requirements.md and desig
 - **REFACTOR**: Improve code structure, remove duplication. All tests must still pass.
 - **VERIFY**: All tests pass (new and existing), no regressions. Confirm verification method passes.
 - **REVIEW**:
-  - `required`: Apply `kiro-review` before marking the task complete. If the host supports fresh subagents in manual mode, use a fresh reviewer; otherwise perform the review in the main context using the `kiro-review` protocol. Do NOT continue until the verdict is parseably `APPROVED`.
+  - `required`: **Must dispatch a fresh reviewer subagent** whenever subagent tooling is available (do NOT perform self-review in the main context). Follow the same handoff as Autonomous Mode step **c) Review the task**:
+    - Read `templates/reviewer-prompt.md` from this skill's directory and resolve `../kiro-review/SKILL.md` as `REVIEW_PROTOCOL_PATH`.
+    - Pass the task description, `_Boundary:_` scope, spec file paths and section numbers (`requirements.md`, `design.md`), validation commands / relevant `Implementation Notes`, and a complete status summary with verbatim `RED_PHASE_OUTPUT` and `VERIFY` output so the reviewer inspects the actual `git diff`.
+    - If `VERDICT` is missing or `REJECTED`, fix the findings in the main context and re-dispatch a fresh reviewer until a parseable `## Review Verdict` with `- VERDICT: APPROVED` is returned.
+    - Only if subagent tooling is physically unavailable in the host may you fall back to inline `kiro-review` in the main context — and you must explicitly state `"review was inline (no independent reviewer)"` in the final report.
   - `inline`: Apply `kiro-review` in the main context before marking the task complete.
   - `off`: Skip task-local review, but note that `kiro-validate-impl` becomes the primary quality gate before any feature-level completion claim.
-- **MARK COMPLETE**:
-  - `required|inline`: Only after review returns `APPROVED`, apply `kiro-verify-completion`, then update the checkbox from `- [ ]` to `- [x]` in tasks.md.
-  - `off`: Apply `kiro-verify-completion`, then update the checkbox from `- [ ]` to `- [x]` in tasks.md.
+- **MARK COMPLETE & COMMIT**:
+  - `required|inline`: Only after a parseable `## Review Verdict` with `- VERDICT: APPROVED`, apply `kiro-verify-completion` using fresh evidence from the current code state, update the checkbox from `- [ ]` to `- [x]` in `tasks.md`, and perform a selective `git commit` (`git add <file1> <file2> ... <tasks.md>`, never `git add -A` or `git add .`).
+  - `off`: Apply `kiro-verify-completion`, update the checkbox from `- [ ]` to `- [x]` in `tasks.md`, and perform a selective `git commit`.
 
 ## Step 4: Final Validation
 
