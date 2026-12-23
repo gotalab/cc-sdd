@@ -140,7 +140,8 @@ describe('real claude-code-skills manifest', () => {
     expect(implPromptText).toContain('Do NOT update `tasks.md`');
     expect(implPromptText).toContain('Do NOT create commits');
     expect(implPromptText).toContain('The parent controller parses the exact `- STATUS:` line');
-    expect(skillImplText).toContain('Only after review returns `APPROVED`');
+    expect(skillImplText).toContain('Only after a parseable `## Review Verdict` with `- VERDICT: APPROVED`');
+    expect(skillImplText).toContain('Must dispatch a fresh reviewer subagent');
 
     const reviewPrompt = join(cwd, '.claude/skills/kiro-impl/templates/reviewer-prompt.md');
     expect(await exists(reviewPrompt)).toBe(true);
